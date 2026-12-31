@@ -1,3 +1,6 @@
+// Render on each request so new posts appear without a redeploy.
+export const dynamic = "force-dynamic";
+
 import { fetchBlogBySlug, fetchBlogs } from "@/lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -113,13 +116,6 @@ const components = {
     },
 };
 
-export async function generateStaticParams() {
-    const blogsData = await fetchBlogs();
-    return blogsData.data.map((blog: any) => ({
-        slug: blog.slug,
-    }));
-}
-
 export default async function BlogPost({
     params,
 }: {
@@ -163,7 +159,7 @@ export default async function BlogPost({
                         </ReactMarkdown>
                     </div>
                     <div className="mt-6 flex flex-wrap gap-2">
-                        {post.tags.split(",").map((tag: string) => (
+                        {(post.tags || "").split(",").filter(Boolean).map((tag: string) => (
                             <Link key={tag} href={`/tag/${tag.trim()}`}>
                                 <Badge variant="secondary">{tag.trim()}</Badge>
                             </Link>
