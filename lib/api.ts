@@ -13,6 +13,7 @@ export const fetchBlogs = async (
     try {
         const params = new URLSearchParams({
             include: "category",
+            sort: "-id",
             page: page.toString(),
         });
 
