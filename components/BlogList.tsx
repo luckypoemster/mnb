@@ -45,7 +45,7 @@ export default function BlogList({ initialBlogs }: { initialBlogs: any }) {
                     </CardHeader>
                     <CardContent>
                         <div className="flex flex-wrap gap-2">
-                            {blog.tags.split(",").map((tag: string) => (
+                            {(blog.tags || "").split(",").filter(Boolean).map((tag: string) => (
                                 <Link key={tag} href={`/tag/${tag.trim()}`}>
                                     <Badge variant="secondary">
                                         {tag.trim()}
