@@ -1,15 +1,11 @@
+// Render on each request so new posts appear without a redeploy.
+export const dynamic = "force-dynamic";
+
 import { fetchBlogs, fetchCategories } from "@/lib/api";
 import BlogList from "@/components/BlogList";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-
-export async function generateStaticParams() {
-    const categories = await fetchCategories();
-    return categories.map((category: any) => ({
-        slug: category.slug.toString(),
-    }));
-}
 
 export default async function CategoryPage({
     params,
