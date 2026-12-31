@@ -1,3 +1,6 @@
+// Render on each request so new posts appear without a redeploy.
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { fetchBlogs, fetchCategories } from "@/lib/api";
 import BlogList from "@/components/BlogList";
