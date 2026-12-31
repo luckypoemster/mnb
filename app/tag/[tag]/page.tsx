@@ -8,12 +8,14 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export default async function TagPage({ params }: { params: { tag: string } }) {
-    const blogsData = await fetchBlogs(1, undefined, params.tag);
+    // Non-Latin tags arrive URL-encoded.
+    const tag = decodeURIComponent(params.tag);
+    const blogsData = await fetchBlogs(1, undefined, tag);
     const categories = await fetchCategories();
 
     return (
         <div className="container mx-auto px-4 py-8">
-            <h1 className="text-4xl font-bold mb-8">Tag: {params.tag}</h1>
+            <h1 className="text-4xl font-bold mb-8">Tag: {tag}</h1>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="md:col-span-2">
                     <BlogList initialBlogs={blogsData} />
