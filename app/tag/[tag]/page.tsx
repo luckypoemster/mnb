@@ -1,23 +1,11 @@
+// Render on each request so new posts appear without a redeploy.
+export const dynamic = "force-dynamic";
+
 import { fetchBlogs, fetchCategories } from "@/lib/api";
 import BlogList from "@/components/BlogList";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-
-export async function generateStaticParams() {
-    const allBlogs = await fetchBlogs(1, undefined, undefined);
-    const allTags = new Set();
-
-    allBlogs.data.forEach((blog: any) => {
-        blog.tags.split(",").forEach((tag: string) => {
-            allTags.add(tag.trim());
-        });
-    });
-
-    return Array.from(allTags as Set<string>).map((tag: string) => ({
-        tag: tag,
-    }));
-}
 
 export default async function TagPage({ params }: { params: { tag: string } }) {
     const blogsData = await fetchBlogs(1, undefined, params.tag);
