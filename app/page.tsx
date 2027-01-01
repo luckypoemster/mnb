@@ -2,13 +2,21 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
-import { fetchBlogs, fetchCategories } from "@/lib/api";
-import BlogList from "@/components/BlogList";
+import { notFound } from "next/navigation";
+import { fetchBlogPage, fetchCategories } from "@/lib/api";
+import BlogList from "@/components/PagedBlogList";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default async function Home() {
-    const blogsData = await fetchBlogs();
+export default async function Home({
+    params,
+}: {
+    params?: { page?: string };
+}) {
+    const page = Number(params?.page ?? 1);
+    if (!Number.isInteger(page) || page < 1) notFound();
+    const { blogs, totalPages } = await fetchBlogPage(page);
+    if (page > totalPages) notFound();
     const categories = await fetchCategories();
 
     return (
@@ -16,7 +24,11 @@ export default async function Home() {
             <h1 className="text-4xl font-bold mb-8">Next.js Blog</h1>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="md:col-span-2">
-                    <BlogList initialBlogs={blogsData} />
+                    <BlogList
+                        blogs={blogs}
+                        page={page}
+                        totalPages={totalPages}
+                    />
                 </div>
                 <div>
                     <Card>
