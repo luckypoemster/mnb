@@ -1,18 +1,22 @@
 // Render on each request so new posts appear without a redeploy.
 export const dynamic = "force-dynamic";
 
-import { fetchBlogs, fetchCategories } from "@/lib/api";
-import BlogList from "@/components/BlogList";
+import { fetchBlogPage, fetchCategories } from "@/lib/api";
+import BlogList from "@/components/PagedBlogList";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
 export default async function CategoryPage({
     params,
 }: {
-    params: { slug: string };
+    params: { slug: string; page?: string };
 }) {
-    const blogsData = await fetchBlogs(1, params.slug);
+    const page = Number(params?.page ?? 1);
+    if (!Number.isInteger(page) || page < 1) notFound();
+    const { blogs, totalPages } = await fetchBlogPage(page, params.slug);
+    if (page > totalPages) notFound();
     const categories = await fetchCategories();
     const currentCategory = categories.find(
         (cat: any) => cat.slug === params.slug
@@ -25,7 +29,12 @@ export default async function CategoryPage({
             </h1>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="md:col-span-2">
-                    <BlogList initialBlogs={blogsData} />
+                    <BlogList
+                        blogs={blogs}
+                        page={page}
+                        totalPages={totalPages}
+                        basePath={`/category/${params.slug}`}
+                    />
                 </div>
                 <div>
                     <Card>
