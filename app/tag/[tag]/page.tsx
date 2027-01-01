@@ -1,16 +1,24 @@
 // Render on each request so new posts appear without a redeploy.
 export const dynamic = "force-dynamic";
 
-import { fetchBlogs, fetchCategories } from "@/lib/api";
-import BlogList from "@/components/BlogList";
+import { fetchBlogPage, fetchCategories } from "@/lib/api";
+import BlogList from "@/components/PagedBlogList";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
-export default async function TagPage({ params }: { params: { tag: string } }) {
+export default async function TagPage({
+    params,
+}: {
+    params: { tag: string; page?: string };
+}) {
+    const page = Number(params?.page ?? 1);
+    if (!Number.isInteger(page) || page < 1) notFound();
     // Non-Latin tags arrive URL-encoded.
     const tag = decodeURIComponent(params.tag);
-    const blogsData = await fetchBlogs(1, undefined, tag);
+    const { blogs, totalPages } = await fetchBlogPage(page, undefined, tag);
+    if (page > totalPages) notFound();
     const categories = await fetchCategories();
 
     return (
@@ -18,7 +26,12 @@ export default async function TagPage({ params }: { params: { tag: string } }) {
             <h1 className="text-4xl font-bold mb-8">Tag: {tag}</h1>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="md:col-span-2">
-                    <BlogList initialBlogs={blogsData} />
+                    <BlogList
+                        blogs={blogs}
+                        page={page}
+                        totalPages={totalPages}
+                        basePath={`/tag/${encodeURIComponent(tag)}`}
+                    />
                 </div>
                 <div>
                     <Card>
