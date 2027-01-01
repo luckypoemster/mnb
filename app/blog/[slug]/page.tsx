@@ -7,6 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
+import { rehypeVideoEmbeds, sanitizeSchema } from "@/lib/embeds";
 import "highlight.js/styles/github-dark.css";
 import Link from "next/link";
 
@@ -154,7 +157,12 @@ export default async function BlogPost({
                         <ReactMarkdown
                             components={components}
                             remarkPlugins={[remarkGfm]}
-                            rehypePlugins={[rehypeHighlight]}>
+                            rehypePlugins={[
+                                rehypeRaw,
+                                [rehypeSanitize, sanitizeSchema],
+                                rehypeVideoEmbeds,
+                                rehypeHighlight,
+                            ]}>
                             {post.content}
                         </ReactMarkdown>
                     </div>
