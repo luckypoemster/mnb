@@ -106,6 +106,16 @@ function transform(parent: any) {
             if (src) out.push(player(src));
             continue;
         }
+        if (node.type === "element" && node.tagName === "img") {
+            // Pictures copied from other sites: load over https and without a
+            // referrer, which some hosts use to block hotlinking.
+            const src = String(node.properties?.src || "");
+            node.properties = {
+                ...node.properties,
+                src: src.replace(/^http:/i, "https:"),
+                referrerPolicy: "no-referrer",
+            };
+        }
         if (node.type === "element" && node.tagName === "p") {
             let run: any[] = [];
             let found = false;
